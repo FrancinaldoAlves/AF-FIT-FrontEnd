@@ -20,18 +20,17 @@ const CadastrarUsuario = () => {
                 senha: senha.trim(),
                 escolha: escolha.trim(),
             })
-            if (data.erro) {
-                setMensagem(data.erro)
-                return
-            }
-
             setMensagem(data.sucesso)
             setNome("")
             setEmail("")
             setSenha("")
             setEscolha("")
         } catch (error) {
-            setMensagem(error.response.data.erro)
+            if (error.response && error.response.data && error.response.data.erro) {
+                setMensagem(error.response.data.erro)
+            } else {
+                setMensagem(error.message)
+            }
         } finally {
             setEnviando(false)
         }

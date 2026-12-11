@@ -1,70 +1,94 @@
-import './App.css'
+import "./App.css";
 
 import axios from "axios";
+import { useEffect, useState } from "react";
 import Login from "./components/Login.jsx";
 import DashboardAdmin from "./components/admin/DashboardAdmin.jsx";
-import PaginaInicial from "./components/aluno/PaginaInicial.jsx";
-import { useEffect, useState } from "react";
+import DashboardAluno from "./components/aluno/PaginaInicial.jsx";
+import DashboardPersonal from "./components/personal/Pagina_inicial.jsx";
 
-async function identificarDashboard() {
-    const admin = await axios.get("/admin/dashboard");
-    if (admin.data.sucesso) {
-        return "dashboard";
-    }
+async function identificarPerfil() {
+    const opcoes = { validateStatus: (status) => [200, 401, 403].includes(status) };
+    const admin = await axios.get("/admin/dashboard", opcoes);
 
-    const aluno = await axios.get("/aluno/principal");
-    if (aluno.data.sucesso) {
-        return "aluno";
-    }
+    if (admin.status === 401) return null;
+    if (admin.data.sucesso) return "admin";
 
-    throw new Error("O usuário não tem acesso a um dashboard.");
+    const aluno = await axios.get("/aluno/principal", opcoes);
+    if (aluno.data.sucesso) return "aluno";
+
+    const personal = await axios.get("/personal/princiapl", opcoes);
+    if (personal.data.sucesso) return "personal";
+
+    return null;
 }
 
 function App() {
-    const [tela, setTela] = useState("verificando");
+    const [perfil, setPerfil] = useState("verificando");
+    const [saindo, setSaindo] = useState(false);
+    const [mensagem, setMensagem] = useState("");
 
     useEffect(() => {
         let ignorarResposta = false;
 
         async function verificarSessao() {
-            let proximaTela;
-
             try {
-                proximaTela = await identificarDashboard();
+                const perfilDaSessao = await identificarPerfil();
+                if (!ignorarResposta) setPerfil(perfilDaSessao);
             } catch {
-                proximaTela = "login";
-            }
-
-            if (!ignorarResposta) {
-                setTela(proximaTela);
+                if (!ignorarResposta) setPerfil(null);
             }
         }
 
         verificarSessao();
-
         return () => {
             ignorarResposta = true;
         };
     }, []);
 
     async function abrirDashboard() {
-        const proximaTela = await identificarDashboard();
-        setTela(proximaTela);
+        const perfilDaSessao = await identificarPerfil();
+        if (!perfilDaSessao) {
+            throw new Error("O Flask não confirmou uma sessão com acesso a um dashboard.");
+        }
+        setPerfil(perfilDaSessao);
+        return perfilDaSessao;
     }
 
-    if (tela === "verificando") {
-        return <p>Verificando sessão…</p>;
+    async function sair() {
+        setSaindo(true);
+        setMensagem("");
+
+        try {
+            await axios.get("/logout");
+            setPerfil(null);
+        } catch (error) {
+            if (error.response && error.response.status === 401) {
+                setPerfil(null);
+            } else if (error.response && error.response.data && error.response.data.erro) {
+                setMensagem(error.response.data.erro);
+            } else {
+                setMensagem(error.message);
+            }
+        }
+
+        setSaindo(false);
     }
 
-    if (tela === "dashboard") {
-        return <DashboardAdmin />;
-    }
+    if (perfil === "verificando") return <p>Verificando sessão…</p>;
+    if (!perfil) return <Login irParaDashboard={abrirDashboard} />;
 
-    if (tela === "aluno") {
-        return <PaginaInicial />;
-    }
-
-    return <Login irParaDashboard={abrirDashboard} />;
+    return (
+        <>
+            <header>
+                <button type="button" onClick={sair} disabled={saindo}>Sair</button>
+                {mensagem && <p role="status">{mensagem}</p>}
+            </header>
+            {perfil === "admin" && <DashboardAdmin />}
+            {perfil === "aluno" && <DashboardAluno atualizarPerfil={abrirDashboard} />}
+            {perfil === "personal" && <DashboardPersonal />}
+        </>
+    );
 }
 
-export default App
+export default App;

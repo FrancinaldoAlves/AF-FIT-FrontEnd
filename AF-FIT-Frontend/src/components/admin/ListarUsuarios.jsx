@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useState } from "react";
+import RenovarPlano from "./RenovarPlano.jsx";
 
 function dadosDaLista(usuario) {
     return { id: usuario.id, nome: usuario.nome, email: usuario.email };
@@ -10,11 +11,15 @@ function ListarUsuarios() {
     const [usuarios, setUsuarios] = useState(null);
     const [mensagem, setMensagem] = useState("");
     const [buscando, setBuscando] = useState(false);
+    const [usuarioParaRenovar, setUsuarioParaRenovar] = useState(null);
+    const [renovando, setRenovando] = useState(false);
+    const podeBuscar = !buscando && !renovando;
 
     async function buscarUsuarios(e) {
         e.preventDefault();
         setBuscando(true);
         setMensagem("");
+        setUsuarioParaRenovar(null);
         setUsuarios(null);
 
         try {
@@ -22,20 +27,29 @@ function ListarUsuarios() {
                 params: { nome: nome.trim() },
             });
 
-            if (resposta.data.erro) {
-                setMensagem(resposta.data.erro);
-            } else {
-                const lista = resposta.data[0];
-                setUsuarios({
-                    planos_ativos: lista.planos_ativos.map(dadosDaLista),
-                    planos_inativos: lista.planos_inativos.map(dadosDaLista),
-                });
-            }
+            const lista = resposta.data[0];
+            setUsuarios({
+                planos_ativos: lista.planos_ativos.map(dadosDaLista),
+                planos_inativos: lista.planos_inativos.map(dadosDaLista),
+            });
         } catch (error) {
-            setMensagem(error.response?.data?.erro);
+            if (error.response && error.response.data && error.response.data.erro) {
+                setMensagem(error.response.data.erro);
+            } else {
+                setMensagem(error.message);
+            }
         }
 
         setBuscando(false);
+    }
+
+    function atualizarPlano(usuario, mensagemDoFlask) {
+        setUsuarios((lista) => ({
+            planos_ativos: [...lista.planos_ativos, usuario],
+            planos_inativos: lista.planos_inativos.filter((item) => item.id !== usuario.id),
+        }));
+        setUsuarioParaRenovar(null);
+        setMensagem(mensagemDoFlask);
     }
 
     return (
@@ -44,7 +58,7 @@ function ListarUsuarios() {
             <form onSubmit={buscarUsuarios}>
                 <label htmlFor="busca-nome">Nome (opcional)</label>
                 <input id="busca-nome" value={nome} onChange={(e) => setNome(e.target.value)} />
-                <button type="submit" disabled={buscando}>Buscar</button>
+                <button type="submit" disabled={!podeBuscar}>Buscar</button>
             </form>
             <p role="status">{mensagem}</p>
 
@@ -62,7 +76,20 @@ function ListarUsuarios() {
                     {usuarios.planos_inativos.length === 0 && <p>Nenhum aluno com plano inativo.</p>}
                     <ul>
                         {usuarios.planos_inativos.map((usuario) => (
-                            <li key={usuario.id}>{usuario.nome} · {usuario.email}</li>
+                            <li key={usuario.id}>
+                                {usuario.nome} · {usuario.email}{" "}
+                                {usuarioParaRenovar === usuario.id ? (
+                                    <RenovarPlano
+                                        usuario={usuario}
+                                        renovando={renovando}
+                                        setRenovando={setRenovando}
+                                        aoRenovar={atualizarPlano}
+                                        aoCancelar={() => setUsuarioParaRenovar(null)}
+                                    />
+                                ) : (
+                                    <button type="button" disabled={renovando} onClick={() => setUsuarioParaRenovar(usuario.id)}>Renovar plano</button>
+                                )}
+                            </li>
                         ))}
                     </ul>
                 </>
