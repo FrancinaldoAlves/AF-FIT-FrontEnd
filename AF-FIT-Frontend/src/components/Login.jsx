@@ -14,12 +14,7 @@ const Login = ({ irParaDashboard }) => {
             setEmail("")
             setSenha("")
 
-            const requestAPI = await axios.get("/admin/dashboard")
-            if (requestAPI.data.sucesso) {
-                irParaDashboard()
-            } else {
-                setMensagem(requestAPI.data.erro)
-            }
+            await irParaDashboard()
         } catch (error) {
             setMensagem(error.response?.data?.erro || "Não foi possível acessar o servidor.")
         }
