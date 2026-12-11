@@ -42,19 +42,19 @@ const CadastrarUsuario = () => {
             <h2>Cadastrar usuário</h2>
             <div>
                 <label htmlFor="cadastro-nome">Nome</label>
-                <input id="cadastro-nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={150} required />
+                <input id="cadastro-nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={150} />
             </div>
             <div>
                 <label htmlFor="cadastro-email">E-mail</label>
-                <input id="cadastro-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={150} required />
+                <input id="cadastro-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={150} />
             </div>
             <div>
                 <label htmlFor="cadastro-senha">Senha (mínimo de 8 caracteres)</label>
-                <input id="cadastro-senha" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} minLength={8} maxLength={255} required />
+                <input id="cadastro-senha" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} maxLength={255} />
             </div>
             <div>
                 <label htmlFor="cadastro-plano">Plano</label>
-                <input id="cadastro-plano" value={escolha} onChange={(e) => setEscolha(e.target.value)} maxLength={50} required />
+                <input id="cadastro-plano" value={escolha} onChange={(e) => setEscolha(e.target.value)} maxLength={50} />
             </div>
             <button type="submit" disabled={enviando}>Cadastrar</button>
             <p role="status">{mensagem}</p>

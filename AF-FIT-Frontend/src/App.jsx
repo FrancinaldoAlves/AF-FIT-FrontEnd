@@ -37,10 +37,6 @@ function App() {
         };
     }, []);
 
-    if (tela === "verificando") {
-        return <p>Verificando sessão…</p>;
-    }
-
     if (tela === "dashboard") {
         return <DashboardAdmin />;
     }

@@ -9,6 +9,8 @@ export default defineConfig({
       '/login': 'http://127.0.0.1:5000',
       '/admin/dashboard': 'http://127.0.0.1:5000',
       '/admin/cadastrarusuario': 'http://127.0.0.1:5000',
+      '/admin/cadastrarpersonal': 'http://127.0.0.1:5000',
+      '/admin/listarusuarios': 'http://127.0.0.1:5000',
     },
   },
 })
