@@ -26,8 +26,8 @@ function CadastrarAluno({ alunoId, aoVincular }) {
 
     return (
         <div>
-            <button type="button" onClick={vincularAluno} disabled={enviando}>Vincular aluno</button>
-            {mensagem && <p role="status">{mensagem}</p>}
+            <button className="botao-secundario" type="button" onClick={vincularAluno} disabled={enviando}>{enviando ? "Vinculando…" : "Vincular aluno"}</button>
+            {mensagem && <p className="mensagem" role="status">{mensagem}</p>}
         </div>
     );
 }

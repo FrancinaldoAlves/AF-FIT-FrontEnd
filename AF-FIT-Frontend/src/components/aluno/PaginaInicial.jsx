@@ -2,8 +2,10 @@ import { Fragment, useState } from "react";
 import Plano from "./plano.jsx";
 import Ficha from "./ficha.jsx";
 import EditarSenha from "./editarSenha.jsx";
+import { CabecalhoPagina } from "../Interface.jsx";
+import "./Aluno.css";
 
-function PaginaInicial({ atualizarPerfil }) {
+function PaginaInicial({ pagina, atualizarPerfil }) {
     const [atualizacao, setAtualizacao] = useState(0);
 
     async function confirmarAluno() {
@@ -15,14 +17,15 @@ function PaginaInicial({ atualizarPerfil }) {
     }
 
     return (
-        <main>
-            <h1>Dashboard do aluno</h1>
+        <>
+            {pagina === "senha" && <CabecalhoPagina titulo="Alterar senha" descricao="Confirme sua senha atual para cadastrar uma nova." icone="chave" />}
+
             <Fragment key={atualizacao}>
-                <Plano />
-                <Ficha />
+                <Plano pagina={pagina} />
+                <div hidden={pagina !== "inicio" && pagina !== "treino"}><Ficha mostrarDias={pagina === "treino"} /></div>
             </Fragment>
-            <EditarSenha confirmarAluno={confirmarAluno} />
-        </main>
+            <div hidden={pagina !== "senha"}><EditarSenha confirmarAluno={confirmarAluno} /></div>
+        </>
     );
 }
 

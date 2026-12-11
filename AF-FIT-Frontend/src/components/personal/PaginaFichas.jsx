@@ -38,9 +38,9 @@ function PaginaFichas({ alunoId }) {
     }, [alunoId]);
 
     return (
-        <section>
-            <h3>Ficha ativa</h3>
-            {mensagem && <p role="status">{mensagem}</p>}
+        <section className="cartao cartao-ficha">
+            <h2>Treino cadastrado</h2>
+            {mensagem && <p className="mensagem" role="status">{mensagem}</p>}
             {ficha && <ConteudoFicha ficha={ficha} />}
         </section>
     );
