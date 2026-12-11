@@ -19,7 +19,7 @@ function EditarSenha({ confirmarAluno }) {
             await axios.post("/login", { email: emailConfirmado, senha: senhaAtual });
 
             if (await confirmarAluno()) {
-                const resposta = await axios.put("/aluno/editarsenha", {
+                const resposta = await axios.patch("/aluno/editarsenha", {
                     email: emailConfirmado,
                     nova_senha: novaSenha.trim(),
                 });
