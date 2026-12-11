@@ -2,7 +2,7 @@ import axios from "axios";
 import {useState} from "react";
 
 
-const Login = () => {
+const Login = ({ irParaDashboard }) => {
     const [email, setEmail] = useState("")
     const [senha, setSenha] = useState("")
     const[mensagem, setMensagem] = useState("")
@@ -10,12 +10,18 @@ const Login = () => {
     const handleLogin = async (e) => {
         e.preventDefault()
         try {
-            const requestAPI = await axios.post("http://127.0.0.1:5000/login", {email, senha});
-            setMensagem(requestAPI.data.sucesso)
+            await axios.post("/login", {email, senha})
             setEmail("")
             setSenha("")
+
+            const requestAPI = await axios.get("/admin/dashboard")
+            if (requestAPI.data.sucesso) {
+                irParaDashboard()
+            } else {
+                setMensagem(requestAPI.data.erro)
+            }
         } catch (error) {
-           setMensagem(error.response.data.erro)
+            setMensagem(error.response?.data?.erro || "Não foi possível acessar o servidor.")
         }
     }
     return <form onSubmit={handleLogin}>
@@ -26,7 +32,7 @@ const Login = () => {
             onChange={(e) => setEmail(e.target.value)}
         />
         <input
-            type={"text"}
+            type={"password"}
             placeholder={"Digite a sua senha"}
             value={senha}
             onChange={(e) => setSenha(e.target.value)}

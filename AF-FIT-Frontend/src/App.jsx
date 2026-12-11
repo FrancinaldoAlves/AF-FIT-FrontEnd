@@ -7,7 +7,7 @@ function App() {
     const [tela, setTela] = useState("login");
   return (
     <>
-        {tela === "login" && <Login irParaDashboard={() => setTela("Dashboard")}/>}
+        {tela === "login" && <Login irParaDashboard={() => setTela("dashboard")}/>}
         {tela === "dashboard" && <DashboardAdmin/>}
     </>
   )
