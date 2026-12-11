@@ -3,7 +3,22 @@ import './App.css'
 import axios from "axios";
 import Login from "./components/Login.jsx";
 import DashboardAdmin from "./components/admin/DashboardAdmin.jsx";
+import PaginaInicial from "./components/aluno/PaginaInicial.jsx";
 import { useEffect, useState } from "react";
+
+async function identificarDashboard() {
+    const admin = await axios.get("/admin/dashboard");
+    if (admin.data.sucesso) {
+        return "dashboard";
+    }
+
+    const aluno = await axios.get("/aluno/principal");
+    if (aluno.data.sucesso) {
+        return "aluno";
+    }
+
+    throw new Error("O usuário não tem acesso a um dashboard.");
+}
 
 function App() {
     const [tela, setTela] = useState("verificando");
@@ -15,12 +30,7 @@ function App() {
             let proximaTela;
 
             try {
-                const resposta = await axios.get("/admin/dashboard");
-                if (resposta.data.sucesso) {
-                    proximaTela = "dashboard";
-                } else {
-                    proximaTela = "login";
-                }
+                proximaTela = await identificarDashboard();
             } catch {
                 proximaTela = "login";
             }
@@ -37,11 +47,24 @@ function App() {
         };
     }, []);
 
+    async function abrirDashboard() {
+        const proximaTela = await identificarDashboard();
+        setTela(proximaTela);
+    }
+
+    if (tela === "verificando") {
+        return <p>Verificando sessão…</p>;
+    }
+
     if (tela === "dashboard") {
         return <DashboardAdmin />;
     }
 
-    return <Login irParaDashboard={() => setTela("dashboard")} />;
+    if (tela === "aluno") {
+        return <PaginaInicial />;
+    }
+
+    return <Login irParaDashboard={abrirDashboard} />;
 }
 
 export default App
