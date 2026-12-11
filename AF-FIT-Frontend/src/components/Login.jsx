@@ -21,7 +21,7 @@ const Login = ({ irParaDashboard }) => {
                 setMensagem(requestAPI.data.erro)
             }
         } catch (error) {
-            setMensagem(error.response?.data?.erro || "Não foi possível acessar o servidor.")
+            setMensagem(error.response.data.erro)
         }
     }
     return <form onSubmit={handleLogin}>
