@@ -1,4 +1,8 @@
-# React + Vite
+# AF FIT Frontend
+
+Use `npm run dev` para iniciar o frontend em desenvolvimento. O login e os painéis usam a API Flask em `http://127.0.0.1:5000` por meio do proxy do Vite.
+
+## React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

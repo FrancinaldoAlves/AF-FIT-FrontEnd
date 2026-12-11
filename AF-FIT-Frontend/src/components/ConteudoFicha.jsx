@@ -1,16 +1,16 @@
 function ConteudoFicha({ ficha }) {
     return (
         <>
-            <p>{ficha.nome}</p>
-            {ficha.dias.length === 0 && <p>A ficha ainda não tem dias de treino.</p>}
+            <p className="nome-ficha">{ficha.nome}</p>
+            {ficha.dias.length === 0 && <p className="mensagem">A ficha ainda não tem dias de treino.</p>}
             {ficha.dias.map((dia) => (
-                <div key={dia.id}>
-                    <p><strong>Dia {dia.dia} · {dia.nome}</strong></p>
+                <div className="treino-dia" key={dia.id}>
+                    <h3><span className="estado estado-inativo">Dia {dia.dia}</span>{dia.nome}</h3>
                     {dia.exercicios.length === 0 && <p>Sem exercícios cadastrados.</p>}
-                    <ul>
+                    <ul className="lista-exercicios">
                         {dia.exercicios.map((exercicio) => (
                             <li key={exercicio.id}>
-                                {exercicio.nome} · {exercicio.series} séries de {exercicio.repeticoes} repetições
+                                <strong>{exercicio.nome}</strong><span>{exercicio.series} séries × {exercicio.repeticoes} rep.</span>
                             </li>
                         ))}
                     </ul>

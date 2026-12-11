@@ -41,8 +41,8 @@ function ApagarFicha({ alunoId, inativas = false, aoApagar }) {
 
     return (
         <div>
-            <button type="button" onClick={apagarFicha} disabled={enviando}>{acao}</button>
-            {mensagem && <p role="status">{mensagem}</p>}
+            <button className="botao-perigo" type="button" onClick={apagarFicha} disabled={enviando}>{enviando ? "Apagando…" : acao}</button>
+            {mensagem && <p className="mensagem" role="status">{mensagem}</p>}
         </div>
     );
 }

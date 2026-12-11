@@ -36,8 +36,8 @@ function CadastroPersonal() {
     }
 
     return (
-        <form onSubmit={cadastrarPersonal}>
-            <h2>Cadastrar personal</h2>
+        <form className="cartao cartao-formulario formulario" onSubmit={cadastrarPersonal}>
+            <h2>Dados do personal</h2>
             <div>
                 <label htmlFor="personal-nome">Nome</label>
                 <input id="personal-nome" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={150} />
@@ -50,8 +50,8 @@ function CadastroPersonal() {
                 <label htmlFor="personal-senha">Senha (mínimo de 8 caracteres)</label>
                 <input id="personal-senha" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} maxLength={255} />
             </div>
-            <button type="submit" disabled={enviando}>Cadastrar personal</button>
-            <p role="status">{mensagem}</p>
+            <button type="submit" disabled={enviando}>{enviando ? "Cadastrando…" : "Cadastrar personal"}</button>
+            {mensagem && <p className="mensagem" role="status">{mensagem}</p>}
         </form>
     );
 }

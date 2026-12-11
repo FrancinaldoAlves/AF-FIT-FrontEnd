@@ -6,6 +6,7 @@ import Login from "./components/Login.jsx";
 import DashboardAdmin from "./components/admin/DashboardAdmin.jsx";
 import DashboardAluno from "./components/aluno/PaginaInicial.jsx";
 import DashboardPersonal from "./components/personal/Pagina_inicial.jsx";
+import { Marca, Painel } from "./components/Interface.jsx";
 
 async function identificarPerfil() {
     const opcoes = { validateStatus: (status) => [200, 401, 403].includes(status) };
@@ -75,19 +76,19 @@ function App() {
         setSaindo(false);
     }
 
-    if (perfil === "verificando") return <p>Verificando sessão…</p>;
+    if (perfil === "verificando") {
+        return <main className="tela-carregando"><Marca /><p role="status">Verificando sessão…</p></main>;
+    }
     if (!perfil) return <Login irParaDashboard={abrirDashboard} />;
 
     return (
-        <>
-            <header>
-                <button type="button" onClick={sair} disabled={saindo}>Sair</button>
-                {mensagem && <p role="status">{mensagem}</p>}
-            </header>
-            {perfil === "admin" && <DashboardAdmin />}
-            {perfil === "aluno" && <DashboardAluno atualizarPerfil={abrirDashboard} />}
-            {perfil === "personal" && <DashboardPersonal />}
-        </>
+        <Painel key={perfil} perfil={perfil} sair={sair} saindo={saindo} mensagem={mensagem}>
+            {(pagina) => {
+                if (perfil === "admin") return <DashboardAdmin pagina={pagina} />;
+                if (perfil === "aluno") return <DashboardAluno pagina={pagina} atualizarPerfil={abrirDashboard} />;
+                return <DashboardPersonal pagina={pagina} />;
+            }}
+        </Painel>
     );
 }
 

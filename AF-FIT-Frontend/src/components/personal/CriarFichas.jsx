@@ -112,16 +112,16 @@ function CriarFichas({ alunoId, aoCriar }) {
     }
 
     return (
-        <section>
-            <h3>Criar ficha de treino</h3>
-            <form onSubmit={criarFicha} noValidate>
+        <section className="cartao editor-ficha">
+            <h2>Dados da ficha de treino</h2>
+            <form className="formulario" onSubmit={criarFicha} noValidate>
                 <fieldset disabled={enviando}>
                     <legend>Nova ficha</legend>
                     <label htmlFor="personal-ficha-nome">Nome da ficha</label>
                     <input id="personal-ficha-nome" value={nome} onChange={(e) => setNome(e.target.value)} />
 
                     {dias.map((dia, indice) => (
-                        <fieldset key={dia.id}>
+                        <fieldset className="editor-dia" key={dia.id}>
                             <legend>Treino {indice + 1}</legend>
                             <label htmlFor={`dia-${dia.id}`}>Dia (1 a 7)</label>
                             <input id={`dia-${dia.id}`} type="number" value={dia.dia} onChange={(e) => alterarDia(dia.id, { dia: e.target.value })} />
@@ -129,7 +129,7 @@ function CriarFichas({ alunoId, aoCriar }) {
                             <input id={`treino-${dia.id}`} value={dia.nome} onChange={(e) => alterarDia(dia.id, { nome: e.target.value })} />
 
                             {dia.exercicios.map((exercicio, numero) => (
-                                <fieldset key={exercicio.id}>
+                                <fieldset className="editor-exercicio" key={exercicio.id}>
                                     <legend>Exercício {numero + 1}</legend>
                                     <label htmlFor={`exercicio-${exercicio.id}`}>Nome</label>
                                     <input id={`exercicio-${exercicio.id}`} value={exercicio.nome} onChange={(e) => alterarExercicio(dia, exercicio.id, { nome: e.target.value })} />
@@ -137,20 +137,24 @@ function CriarFichas({ alunoId, aoCriar }) {
                                     <input id={`series-${exercicio.id}`} type="number" value={exercicio.series} onChange={(e) => alterarExercicio(dia, exercicio.id, { series: e.target.value })} />
                                     <label htmlFor={`repeticoes-${exercicio.id}`}>Repetições</label>
                                     <input id={`repeticoes-${exercicio.id}`} type="number" value={exercicio.repeticoes} onChange={(e) => alterarExercicio(dia, exercicio.id, { repeticoes: e.target.value })} />
-                                    <button type="button" onClick={() => alterarDia(dia.id, { exercicios: dia.exercicios.filter((item) => item.id !== exercicio.id) })}>Remover exercício</button>
+                                    <button className="botao-perigo" type="button" onClick={() => alterarDia(dia.id, { exercicios: dia.exercicios.filter((item) => item.id !== exercicio.id) })}>Remover exercício</button>
                                 </fieldset>
                             ))}
 
-                            <button type="button" onClick={() => alterarDia(dia.id, { exercicios: [...dia.exercicios, novoExercicio()] })}>Adicionar exercício</button>
-                            <button type="button" onClick={() => setDias(dias.filter((item) => item.id !== dia.id))}>Remover dia</button>
+                            <div className="grupo-botoes">
+                                <button className="botao-secundario" type="button" onClick={() => alterarDia(dia.id, { exercicios: [...dia.exercicios, novoExercicio()] })}>Adicionar exercício</button>
+                                <button className="botao-perigo" type="button" onClick={() => setDias(dias.filter((item) => item.id !== dia.id))}>Remover dia</button>
+                            </div>
                         </fieldset>
                     ))}
 
-                    <button type="button" onClick={() => setDias([...dias, novoDia()])}>Adicionar dia de treino</button>
-                    <button type="submit">Salvar ficha</button>
+                    <div className="grupo-botoes">
+                        <button className="botao-secundario" type="button" onClick={() => setDias([...dias, novoDia()])}>Adicionar dia de treino</button>
+                        <button type="submit">{enviando ? "Salvando…" : "Salvar ficha"}</button>
+                    </div>
                 </fieldset>
             </form>
-            {mensagem && <p role="status">{mensagem}</p>}
+            {mensagem && <p className="mensagem" role="status">{mensagem}</p>}
         </section>
     );
 }

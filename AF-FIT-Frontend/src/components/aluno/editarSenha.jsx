@@ -39,9 +39,9 @@ function EditarSenha({ confirmarAluno }) {
     }
 
     return (
-        <section>
-            <h2>Alterar senha</h2>
-            <form onSubmit={editarSenha}>
+        <section className="cartao cartao-formulario">
+            <h2>Segurança da conta</h2>
+            <form className="formulario" onSubmit={editarSenha}>
                 <fieldset disabled={enviando}>
                     <legend>Confirme sua conta</legend>
                     <div>
@@ -56,10 +56,10 @@ function EditarSenha({ confirmarAluno }) {
                         <label htmlFor="aluno-nova-senha">Nova senha</label>
                         <input id="aluno-nova-senha" type="password" autoComplete="new-password" maxLength={255} value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} />
                     </div>
-                    <button type="submit">Salvar senha</button>
+                    <button type="submit">{enviando ? "Salvando…" : "Salvar senha"}</button>
                 </fieldset>
             </form>
-            {mensagem && <p role="status">{mensagem}</p>}
+            {mensagem && <p className="mensagem" role="status">{mensagem}</p>}
         </section>
     );
 }
