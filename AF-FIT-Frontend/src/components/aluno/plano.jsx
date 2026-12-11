@@ -15,7 +15,11 @@ function Plano() {
                 }
             } catch (error) {
                 if (!ignorarResposta) {
-                    setMensagem(error.response.data.erro);
+                    if (error.response && error.response.data && error.response.data.erro) {
+                        setMensagem(error.response.data.erro);
+                    } else {
+                        setMensagem(error.message);
+                    }
                 }
             }
         }

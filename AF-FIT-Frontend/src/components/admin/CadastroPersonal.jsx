@@ -20,16 +20,16 @@ function CadastroPersonal() {
                 senha: senha.trim(),
             });
 
-            if (resposta.data.sucesso) {
-                setMensagem(resposta.data.sucesso);
-                setNome("");
-                setEmail("");
-                setSenha("");
-            } else {
-                setMensagem(resposta.data.erro);
-            }
+            setMensagem(resposta.data.sucesso);
+            setNome("");
+            setEmail("");
+            setSenha("");
         } catch (error) {
-            setMensagem(error.response?.data?.erro || "Não foi possível cadastrar o personal.");
+            if (error.response && error.response.data && error.response.data.erro) {
+                setMensagem(error.response.data.erro);
+            } else {
+                setMensagem(error.message);
+            }
         }
 
         setEnviando(false);

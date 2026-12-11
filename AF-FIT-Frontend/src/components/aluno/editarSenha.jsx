@@ -1,7 +1,9 @@
 import axios from "axios";
 import { useState } from "react";
 
-function EditarSenha() {
+function EditarSenha({ confirmarAluno }) {
+    const [email, setEmail] = useState("");
+    const [senhaAtual, setSenhaAtual] = useState("");
     const [novaSenha, setNovaSenha] = useState("");
     const [mensagem, setMensagem] = useState("");
     const [enviando, setEnviando] = useState(false);
@@ -11,14 +13,28 @@ function EditarSenha() {
         setMensagem("");
         setEnviando(true);
 
+        const emailConfirmado = email.trim();
+
         try {
-            const resposta = await axios.put("/aluno/editarsenha", { nova_senha: novaSenha });
-            setMensagem(resposta.data.sucesso);
-            setNovaSenha("");
+            await axios.post("/login", { email: emailConfirmado, senha: senhaAtual });
+
+            if (await confirmarAluno()) {
+                const resposta = await axios.put("/aluno/editarsenha", {
+                    email: emailConfirmado,
+                    nova_senha: novaSenha.trim(),
+                });
+                setNovaSenha("");
+                setMensagem(resposta.data.sucesso);
+            }
         } catch (error) {
-            setMensagem(error.response.data.erro);
+            if (error.response && error.response.data && error.response.data.erro) {
+                setMensagem(error.response.data.erro);
+            } else {
+                setMensagem(error.message);
+            }
         }
 
+        setSenhaAtual("");
         setEnviando(false);
     }
 
@@ -26,15 +42,22 @@ function EditarSenha() {
         <section>
             <h2>Alterar senha</h2>
             <form onSubmit={editarSenha}>
-                <label htmlFor="aluno-nova-senha">Nova senha</label>
-                <input
-                    id="aluno-nova-senha"
-                    type="password"
-                    autoComplete="new-password"
-                    value={novaSenha}
-                    onChange={(e) => setNovaSenha(e.target.value)}
-                />
-                <button type="submit" disabled={enviando}>Salvar senha</button>
+                <fieldset disabled={enviando}>
+                    <legend>Confirme sua conta</legend>
+                    <div>
+                        <label htmlFor="aluno-email">E-mail</label>
+                        <input id="aluno-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+                    </div>
+                    <div>
+                        <label htmlFor="aluno-senha-atual">Senha atual</label>
+                        <input id="aluno-senha-atual" type="password" autoComplete="current-password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} />
+                    </div>
+                    <div>
+                        <label htmlFor="aluno-nova-senha">Nova senha</label>
+                        <input id="aluno-nova-senha" type="password" autoComplete="new-password" maxLength={255} value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} />
+                    </div>
+                    <button type="submit">Salvar senha</button>
+                </fieldset>
             </form>
             {mensagem && <p role="status">{mensagem}</p>}
         </section>
